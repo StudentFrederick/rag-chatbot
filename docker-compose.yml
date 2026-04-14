@@ -22,5 +22,16 @@ services:
       - ./backend:/app
       - ./watched_docs:/app/watched_docs
 
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend/src:/app/src
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+
 volumes:
   pgdata:
