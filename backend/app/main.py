@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -5,11 +6,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.chat import router as chat_router
 from app.api.documents import router as documents_router
+from app.ingestion.watcher import watch_directory
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    task = asyncio.create_task(watch_directory())
     yield
+    task.cancel()
 
 
 app = FastAPI(title="RAG Chatbot API", lifespan=lifespan)
